@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Maleta</title>
+<meta name="description" content="Checklist para hacer la maleta: Ocio y Trabajo.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f6f7f5; --card:#ffffff; --ink:#1c2321; --muted:#5f6b67; --line:#e2e6e3;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d9efec; --done:#9aa5a1; --danger:#b42318;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121816; --card:#1b2320; --ink:#e7ecea; --muted:#9aa8a3; --line:#2b3531;
+    --accent:#2dd4bf; --accent-ink:#06201c; --accent-soft:#16332e; --done:#6b7773; --danger:#f97066;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121816; --card:#1b2320; --ink:#e7ecea; --muted:#9aa8a3; --line:#2b3531;
+  --accent:#2dd4bf; --accent-ink:#06201c; --accent-soft:#16332e; --done:#6b7773; --danger:#f97066;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:10px;border-radius:9px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.progress{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:8px 12px;border-radius:9px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+main{padding:12px 16px calc(40px + env(safe-area-inset-bottom))}
+.annexes{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.annexes h2{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:6px 10px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:12px;cursor:pointer;text-align:left}
+.sec-head b{flex:1;font-size:15px;letter-spacing:.02em}
+.sec-head .count{font-size:13px;color:var(--muted)}
+.sec-head .chev{transition:transform .2s;color:var(--muted)}
+.sec.collapsed .chev{transform:rotate(-90deg)}
+.sec.collapsed .items,.sec.collapsed .add{display:none}
+.sec.complete .sec-head b::after{content:" ✓";color:var(--accent)}
+.note{font-size:13px;color:var(--muted);padding:0 12px 8px;margin:0}
+ul.items{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;border-top:1px solid var(--line)}
+.item label{flex:1;display:flex;align-items:center;gap:12px;padding:11px 12px;cursor:pointer;min-height:46px}
+.item input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;flex:none;display:grid;place-content:center;margin:0}
+.item input:checked{background:var(--accent);border-color:var(--accent)}
+.item input:checked::after{content:"";width:6px;height:11px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item input:checked+span{color:var(--done);text-decoration:line-through}
+.del{display:none;border:0;background:transparent;color:var(--danger);font-size:20px;padding:0 14px;cursor:pointer;align-self:stretch}
+body.editing .del{display:block}
+.add{display:none;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+body.editing .add{display:flex}
+.add input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.empty{padding:12px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.confirm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.confirm.show{display:flex}
+.confirm div{background:var(--card);border-radius:14px;padding:18px;max-width:360px;width:100%}
+.confirm p{margin:0 0 14px}
+.confirm .row{display:flex;gap:8px;justify-content:flex-end}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🧳 Mi Maleta</h1>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="ocio">Ocio</button>
+      <button class="tab" role="tab" data-tab="trabajo">Trabajo</button>
+    </div>
+    <div class="progress"><div class="bar"><i id="bar"></i></div><span id="ptext">0/0</span></div>
+    <div class="tools">
+      <button class="btn primary" id="reset">Reiniciar maleta</button>
+      <button class="btn" id="edit">Editar lista</button>
+      <button class="btn" id="fold">Plegar todo</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="annexes"><h2>Destino (activa los que apliquen)</h2><div class="chips" id="chips"></div></div>
+  <div id="list"></div>
+  <p class="foot" id="foot">Tus marcas se guardan solo en este dispositivo.</p>
+</main>
+<div class="confirm" id="confirm"><div><p id="cmsg"></p><div class="row"><button class="btn" id="cno">Cancelar</button><button class="btn danger" id="cyes">Sí</button></div></div></div>
+
+<script>
+"use strict";
+// ---------- Listas base ----------
+const S = (id, title, items, extra = {}) => ({ id, title, items, ...extra });
+const GENERAL = ["Maleta","Bolsa de viaje (para las compras)","Bolsa de mano","Dinero en efectivo (euros + divisa local)","Tarjetas de crédito","Bolsa de cuello para el dinero","Candados para bolsas y maletas","Linterna pequeña + pilas","Pañuelos","Libreta + bolígrafo","Libro","Chubasquero","Gafas + gafas de recambio","Gafas de sol con protección","Cinta de embalaje","Bolsas de basura","Botella de agua","Reloj / despertador","Kit de costura","Toalla pequeña","Llaves de casa"];
+const ROPA = ["Calzado","Ropa interior","Calcetines","Camisas","Pantalones y/o faldas","Jerséis","Pijama","Cinturones","Bañador"];
+const ASEO = ["Neceser","Pasta de dientes","Cepillo de dientes","Jabón","Utensilios de afeitar + aftershave","Compresas / tampones","Champú","Crema hidratante","Cepillo o peine","Toallitas húmedas","Crema labial","Protector solar","Lentes de contacto + líquido + solución","Cortaúñas (no en el equipaje de mano)","Preservativos","Anticonceptivos","Otros cosméticos","Medicinas / botiquín básico"];
+const DOCS = ["Billetes de avión / tarjetas de embarque","Pasaporte y/o visado","Certificado internacional de vacunación","Carné de conducir","Tarjeta de la Seguridad Social","Tarjeta sanitaria europea","Seguro de viaje","Copia digital de los documentos","Guía de la zona o país","Mapas (si hacen falta)","Diccionario o app de idioma","Direcciones de embajadas y consulados"];
+const ELEC = ["Teléfono móvil + cargador","Adaptadores de enchufe","Powerbank","Cables USB","Cámara de fotos y/o vídeo","Tarjetas de memoria","Bolsa para la cámara","Protector contra agua y arena","Utensilios de limpieza de lentes","Baterías de recambio","Cargadores de baterías","Pilas de recambio","Cámara acuática","Trípode pequeño","Auriculares","Tablet + cargador"];
+const TRABAJO = ["Portátil + cargador","Ratón","Adaptador USB-C / HDMI","Auriculares con micrófono","Acreditación o tarjeta de la empresa","Tarjetas de visita","Documentación de la reunión","Agenda con citas y direcciones","Ropa formal / traje","Zapatos de vestir","Tarjeta de crédito de la empresa","Sobre o carpeta para tickets de gastos"];
+const ANNEXES = [
+  S("tropical","Zona tropical",["Pantalones largos","Camisas de manga larga","Prendas anchas y ligeras","Sombrero o gorra","Redecilla mosquitera","Pañuelo para el cuello","Botas y sandalias","Ropa interior y calcetines extra","Repelente de mosquitos"],{annex:true}),
+  S("desierto","Zona desértica",["Gorra con cuello","Pantalón largo","Camisas de manga larga","Pañuelo para el cuello","Ropa de abrigo para la noche","Prendas anchas y ligeras para el día","Botas herméticas contra la arena","Ropa interior y calcetines extra"],{annex:true,note:"Cuerpo y cabeza bien cubiertos durante el día."}),
+  S("frio","Clima frío / ártico",["Guantes","Bufanda o braga","Calcetines térmicos o gruesos","Medias de lana","Botas de montaña","Gorro con orejeras","Forro polar","Jerséis","Anorak / cortavientos / plumón","Pantalones forrados","Ropa interior térmica"],{annex:true,note:"Capa interior aislante y exterior que corte el viento."}),
+  S("mar","Mar y costa",["Zapatillas de goma","Bañadores","Toalla de playa","Camisetas de manga corta","Bermudas","Gafas de buceo + tubo","Gorra"],{annex:true})
+];
+const BASE = {
+  ocio: [S("general","General",GENERAL),S("ropa","Ropa",ROPA),S("aseo","Aseo e higiene",ASEO),S("docs","Documentación",DOCS),S("elec","Electrónica",ELEC),...ANNEXES],
+  trabajo: [S("trabajo","Trabajo",TRABAJO),S("general","General",GENERAL),S("ropa","Ropa",ROPA),S("aseo","Aseo e higiene",ASEO),S("docs","Documentación",DOCS),S("elec","Electrónica",ELEC),...ANNEXES]
+};
+
+// ---------- Estado (solo en este dispositivo) ----------
+const KEY = "maleta-v1";
+const blank = () => ({ checked:{}, custom:{}, removed:{}, annex:{}, collapsed:{} });
+let state = { tab:"ocio", ocio:blank(), trabajo:blank() };
+let storageOk = true;
+try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); state = { ...state, ...s, ocio:{...blank(),...s.ocio}, trabajo:{...blank(),...s.trabajo} }; } }
+catch (e) { storageOk = false; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageOk = false; } }
+
+const T = () => state[state.tab];
+const itemId = (sec, i) => sec + ":" + i;
+function sectionItems(sec){
+  const t = T();
+  const base = sec.items.map((text,i) => ({ id:itemId(sec.id,i), text, custom:false })).filter(it => !t.removed[it.id]);
+  const extra = (t.custom[sec.id] || []).map(c => ({ ...c, custom:true }));
+  return base.concat(extra);
+}
+const visibleSections = () => BASE[state.tab].filter(s => !s.annex || T().annex[s.id]);
+
+// ---------- Render ----------
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+function render(){
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === state.tab));
+  const chips = $("chips"); chips.replaceChildren();
+  BASE[state.tab].filter(s => s.annex).forEach(s => {
+    const c = el("button","chip",s.title); c.setAttribute("aria-pressed", !!T().annex[s.id]);
+    c.onclick = () => { T().annex[s.id] = !T().annex[s.id]; save(); render(); };
+    chips.append(c);
+  });
+  const list = $("list"); list.replaceChildren();
+  let total = 0, done = 0;
+  visibleSections().forEach(sec => {
+    const items = sectionItems(sec);
+    const n = items.filter(it => T().checked[it.id]).length;
+    total += items.length; done += n;
+    const box = el("section","sec");
+    if (T().collapsed[sec.id]) box.classList.add("collapsed");
+    if (items.length && n === items.length) box.classList.add("complete");
+    const head = el("button","sec-head");
+    head.append(el("span","chev","▾"), el("b",null,sec.title.toUpperCase()), el("span","count",n+"/"+items.length));
+    head.onclick = () => { T().collapsed[sec.id] = !T().collapsed[sec.id]; save(); render(); };
+    box.append(head);
+    if (sec.note && !T().collapsed[sec.id]) box.append(el("p","note",sec.note));
+    const ul = el("ul","items");
+    if (!items.length) ul.append(el("li","empty","Sin elementos. Pulsa “Editar lista” para añadir."));
+    items.forEach(it => {
+      const li = el("li","item"), lab = el("label"), cb = el("input");
+      cb.type = "checkbox"; cb.checked = !!T().checked[it.id];
+      cb.onchange = () => { if (cb.checked) T().checked[it.id] = true; else delete T().checked[it.id]; save(); render(); };
+      lab.append(cb, el("span",null,it.text));
+      const del = el("button","del","×"); del.setAttribute("aria-label","Quitar "+it.text);
+      del.onclick = () => {
+        if (it.custom) T().custom[sec.id] = (T().custom[sec.id]||[]).filter(c => c.id !== it.id);
+        else T().removed[it.id] = true;
+        delete T().checked[it.id]; save(); render();
+      };
+      li.append(lab, del); ul.append(li);
+    });
+    box.append(ul);
+    const form = el("form","add"), inp = el("input"), addb = el("button","btn","Añadir");
+    inp.placeholder = "Nuevo elemento en " + sec.title; inp.maxLength = 80;
+    form.append(inp, addb);
+    form.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return;
+      (T().custom[sec.id] ||= []).push({ id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), text:v }); save(); render(); };
+    box.append(form);
+    list.append(box);
+  });
+  $("bar").style.width = total ? (done/total*100)+"%" : "0";
+  $("ptext").textContent = done + "/" + total + (total && done === total ? " ¡Listo!" : "");
+  const anyOpen = visibleSections().some(s => !T().collapsed[s.id]);
+  $("fold").textContent = anyOpen ? "Plegar todo" : "Desplegar todo";
+  if (!storageOk) $("foot").textContent = "Este navegador no permite guardar: las marcas se perderán al cerrar.";
+}
+
+// ---------- Acciones ----------
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; save(); render(); window.scrollTo(0,0); });
+function ask(msg, yes){ $("cmsg").textContent = msg; $("confirm").classList.add("show"); $("cyes").onclick = () => { $("confirm").classList.remove("show"); yes(); }; }
+$("cno").onclick = () => $("confirm").classList.remove("show");
+$("reset").onclick = () => ask("¿Desmarcar todo en " + (state.tab === "ocio" ? "Ocio" : "Trabajo") + "? Tus elementos añadidos se mantienen.", () => { T().checked = {}; T().collapsed = {}; save(); render(); });
+$("edit").onclick = () => {
+  const on = document.body.classList.toggle("editing");
+  $("edit").textContent = on ? "Terminar edición" : "Editar lista";
+  let r = $("restore");
+  if (on && !r) { r = el("button","btn","Restaurar lista original"); r.id = "restore";
+    r.onclick = () => ask("¿Recuperar los elementos originales que quitaste en esta pestaña?", () => { T().removed = {}; save(); render(); });
+    $("edit").after(r); }
+  else if (!on && r) r.remove();
+};
+$("fold").onclick = () => { const anyOpen = visibleSections().some(s => !T().collapsed[s.id]); visibleSections().forEach(s => T().collapsed[s.id] = anyOpen); save(); render(); };
+
+render();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
